@@ -30,7 +30,30 @@ const KEYS = {
   activeMonth: "mhmed-active-month-v2",
   syncConfig: "mhmed-sync-config-v2",
   deviceId: "mhmed-device-id",
+  /** One-time flag: switch existing installs to the Midnight Glass look once. */
+  midnightGlassMigrated: "mhmed-theme-midnight-glass-v1",
 };
+
+function applyMidnightGlassOnce(settings: DashboardSettings): DashboardSettings {
+  try {
+    if (localStorage.getItem(KEYS.midnightGlassMigrated) === "1") return settings;
+    localStorage.setItem(KEYS.midnightGlassMigrated, "1");
+    const next: DashboardSettings = {
+      ...settings,
+      appearance: {
+        ...settings.appearance,
+        theme: "midnight-glass",
+        customAccent: "",
+        borderRadius: "standard",
+        surfaceStyle: "machined",
+      },
+    };
+    localStorage.setItem(KEYS.settings, JSON.stringify(next));
+    return next;
+  } catch {
+    return settings;
+  }
+}
 
 const SYNC_FILENAME = "mhmed-dashboard-sync.json";
 const SYNC_CHANNEL = "mhmed-dashboard-sync-channel";
@@ -52,15 +75,22 @@ export function getOrCreateDeviceId(): string {
 export function loadSettings(): DashboardSettings {
   try {
     const raw = localStorage.getItem(KEYS.settings);
-    if (!raw) return DEFAULT_SETTINGS;
+    if (!raw) {
+      try {
+        localStorage.setItem(KEYS.midnightGlassMigrated, "1");
+      } catch {
+        /* ignore */
+      }
+      return DEFAULT_SETTINGS;
+    }
     const parsed = JSON.parse(raw) as Partial<DashboardSettings>;
-    return {
+    return applyMidnightGlassOnce({
       ...DEFAULT_SETTINGS,
       ...parsed,
       profile: { ...DEFAULT_SETTINGS.profile, ...(parsed.profile || {}) },
       appearance: { ...DEFAULT_SETTINGS.appearance, ...(parsed.appearance || {}) },
       workspace: { ...DEFAULT_SETTINGS.workspace, ...(parsed.workspace || {}) },
-    };
+    });
   } catch {
     return DEFAULT_SETTINGS;
   }

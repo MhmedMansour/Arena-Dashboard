@@ -3109,3 +3109,439 @@ article {
   .mh-overview-top { grid-template-columns: minmax(0, 1fr); }
   .mh-calendar-widget { width: min(100%, 320px); justify-self: start; }
 }
+
+/* ==========================================================================
+   Midnight Glass — charcoal felt canvas, frosted glass surfaces,
+   steel‑blue controls with soft blue glow and warm golden rim light.
+   (Default theme — matches the "Tokens" design sheet.)
+   Tokens: radius 4 / 8 / 12 / 18 · borders 0.5 / 1 / 1.5 · 3 shadow levels
+   ========================================================================== */
+:root[data-theme="midnight-glass"] {
+  color-scheme: dark;
+  --mg-charcoal: #26282c;
+  --mg-charcoal-deep: #1b1c1f;
+  --mg-glass-1: #55565a;
+  --mg-glass-2: #3d3e42;
+  --mg-glass-3: #313236;
+  --mg-steel: #3e5a84;
+  --mg-steel-hi: #5a7fb6;
+  --mg-steel-lo: #2d4466;
+  --mg-sky: #8fb8f2;
+  --mg-glow: #7fb0ff;
+  --mg-gold: #e8c77d;
+  --mg-gold-hi: #f6dfa4;
+  --mg-cream: #d9d4ca;
+  --mg-cream-2: #c3bdb2;
+  --mg-rim: rgba(240, 214, 160, 0.34);
+  --mg-rim-soft: rgba(240, 214, 160, 0.16);
+  --mg-edge: rgba(255, 255, 255, 0.13);
+  --mg-shadow-1: 0 2px 6px rgba(0, 0, 0, 0.28);
+  --mg-shadow-2: 0 6px 16px rgba(0, 0, 0, 0.38), 0 1px 3px rgba(0, 0, 0, 0.3);
+  --mg-shadow-3: 0 18px 44px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.35);
+  --mg-noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.07 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+
+  --bg: var(--mg-charcoal);
+  --bg-glow: radial-gradient(ellipse 120% 80% at 50% 0%, rgba(255, 236, 196, 0.07), transparent 60%),
+    radial-gradient(ellipse 140% 110% at 50% 45%, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+  --ink: #ece9e2;
+  --muted: #a9abb0;
+  --faint: #8a8d93;
+  --accent: var(--mg-sky);
+  --copper: var(--mg-gold);
+  --accent-grad: linear-gradient(180deg, var(--mg-steel-hi) 0%, var(--mg-steel) 48%, var(--mg-steel-lo) 100%);
+  --accent-ink: #f1f5ff;
+  --aside-bg: linear-gradient(170deg, rgba(78, 79, 84, 0.92), rgba(44, 45, 49, 0.96) 60%, rgba(36, 37, 41, 0.98));
+  --plate: linear-gradient(152deg, var(--mg-glass-1) 0%, var(--mg-glass-2) 55%, var(--mg-glass-3) 100%);
+  --hero-bg: radial-gradient(ellipse at 85% 0%, rgba(143, 184, 242, 0.28), transparent 60%),
+    linear-gradient(150deg, #4f6d98 0%, #3a557d 50%, #2b3f5e 100%);
+  --inset: #3a3b3f;
+  --inset-2: #2e2f33;
+  --border: rgba(255, 255, 255, 0.1);
+  --border-soft: rgba(255, 255, 255, 0.09);
+  --border-input: rgba(255, 255, 255, 0.14);
+  --lift: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+    0 0 0 1px var(--mg-rim-soft), var(--mg-shadow-2);
+  --well: inset 0 2px 5px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(0, 0, 0, 0.18), 0 1px 0 rgba(255, 255, 255, 0.07);
+  --overlay: rgba(14, 15, 18, 0.72);
+  --ok: #a6e3a1;
+  --danger: #f4a7b0;
+  --danger-bg: #4a2a30;
+  --danger-border: #7d4048;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-lg: 18px;
+}
+:root[data-theme="midnight-glass"][data-radius="standard"] { --radius: 12px; --radius-sm: 8px; --radius-lg: 18px; }
+:root[data-theme="midnight-glass"][data-radius="sharp"] { --radius: 6px; --radius-sm: 4px; --radius-lg: 8px; }
+:root[data-theme="midnight-glass"][data-radius="soft"] { --radius: 16px; --radius-sm: 12px; --radius-lg: 22px; }
+:root[data-theme="midnight-glass"][data-radius="pill"] { --radius: 20px; --radius-sm: 14px; --radius-lg: 26px; }
+:root[data-theme="midnight-glass"][data-surface="flat"] { --lift: 0 0 0 1px var(--mg-rim-soft), var(--mg-shadow-1); --well: inset 0 0 0 1px rgba(0, 0, 0, 0.25); }
+
+/* ---- Canvas ---- */
+:root[data-theme="midnight-glass"] body {
+  background: var(--mg-noise), var(--bg-glow), linear-gradient(180deg, #2a2c30, var(--mg-charcoal-deep));
+  background-attachment: fixed;
+}
+:root[data-theme="midnight-glass"] ::selection { background: rgba(127, 176, 255, 0.35); }
+:root[data-theme="midnight-glass"] ::-webkit-scrollbar { width: 10px; height: 10px; }
+:root[data-theme="midnight-glass"] ::-webkit-scrollbar-track { background: transparent; }
+:root[data-theme="midnight-glass"] ::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #5a5b60, #44454a);
+  border: 2px solid transparent; background-clip: padding-box; border-radius: 10px;
+}
+
+/* ---- Sidebar (frosted tokens rail) ---- */
+:root[data-theme="midnight-glass"] aside {
+  background: var(--mg-noise), var(--aside-bg);
+  border-left: 1px solid var(--mg-edge);
+  box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.06), -8px 0 30px rgba(0, 0, 0, 0.35), 0 0 0 1px var(--mg-rim-soft);
+  backdrop-filter: blur(14px);
+}
+:root[data-theme="midnight-glass"] .brand { border-bottom-color: rgba(255, 255, 255, 0.1); }
+:root[data-theme="midnight-glass"] .brand i,
+:root[data-theme="midnight-glass"] .stats i,
+:root[data-theme="midnight-glass"] .fileicon {
+  background: linear-gradient(160deg, #66676c, #45464b);
+  color: #f1efe9;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+:root[data-theme="midnight-glass"] .navtitle,
+:root[data-theme="midnight-glass"] .eyebrow { color: var(--mg-gold); letter-spacing: 1.4px; }
+:root[data-theme="midnight-glass"] .nav { color: #dedbd4; border: 1px solid transparent; border-radius: 12px; }
+:root[data-theme="midnight-glass"] .nav:hover:not(.active) {
+  background: rgba(90, 127, 182, 0.18);
+  border-color: rgba(143, 184, 242, 0.22);
+  box-shadow: 0 0 12px rgba(127, 176, 255, 0.12);
+}
+
+/* ---- Primary / active = steel‑blue pill with golden rim glow ---- */
+:root[data-theme="midnight-glass"] .nav.active,
+:root[data-theme="midnight-glass"] .cream,
+:root[data-theme="midnight-glass"] .primary,
+:root[data-theme="midnight-glass"] .heading .sa-upload-cta {
+  color: var(--accent-ink);
+  background: var(--accent-grad);
+  border: 1px solid rgba(246, 223, 164, 0.75);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -2px 4px rgba(0, 0, 0, 0.25),
+    0 0 0 1px rgba(232, 199, 125, 0.18), 0 0 14px rgba(232, 199, 125, 0.35), 0 3px 8px rgba(0, 0, 0, 0.35);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
+  transition: box-shadow 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+:root[data-theme="midnight-glass"] .primary:hover:not(:disabled),
+:root[data-theme="midnight-glass"] .cream:hover:not(:disabled),
+:root[data-theme="midnight-glass"] .heading .sa-upload-cta:hover {
+  filter: none;
+  background: linear-gradient(180deg, #8fb4ec 0%, #6a92cf 50%, #4f74ad 100%);
+  border-color: rgba(190, 220, 255, 0.9);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 0 0 1px rgba(127, 176, 255, 0.35),
+    0 0 18px rgba(127, 176, 255, 0.55), 0 3px 10px rgba(0, 0, 0, 0.35);
+}
+:root[data-theme="midnight-glass"] .primary:active:not(:disabled),
+:root[data-theme="midnight-glass"] .cream:active:not(:disabled) {
+  background: linear-gradient(180deg, #2b4264, #36527b);
+  border-color: rgba(127, 176, 255, 0.7);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45), 0 0 10px rgba(127, 176, 255, 0.35);
+}
+:root[data-theme="midnight-glass"] button:disabled,
+:root[data-theme="midnight-glass"] .primary:disabled {
+  filter: saturate(0.2);
+  opacity: 0.55;
+  box-shadow: none !important;
+  cursor: not-allowed;
+}
+
+/* ---- Secondary buttons: dark glass pills ---- */
+:root[data-theme="midnight-glass"] .sa-btn-subtle,
+:root[data-theme="midnight-glass"] .mh-header-icon-btn,
+:root[data-theme="midnight-glass"] .mh-sync-quick-btn,
+:root[data-theme="midnight-glass"] .mh-color-picker-btn {
+  background: linear-gradient(180deg, #4d4e53, #3c3d41);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  color: var(--ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 2px 5px rgba(0, 0, 0, 0.3);
+  transition: box-shadow 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+:root[data-theme="midnight-glass"] .sa-btn-subtle:hover,
+:root[data-theme="midnight-glass"] .mh-header-icon-btn:hover,
+:root[data-theme="midnight-glass"] .mh-sync-quick-btn:hover {
+  filter: none;
+  color: #fff;
+  border-color: rgba(143, 184, 242, 0.6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 0 12px rgba(127, 176, 255, 0.35);
+}
+:root[data-theme="midnight-glass"] .sa-btn-subtle.active {
+  color: #fff;
+  background: linear-gradient(180deg, #4b6a97, #34507a);
+  border-color: rgba(246, 223, 164, 0.7);
+  box-shadow: 0 0 12px rgba(232, 199, 125, 0.3);
+}
+:root[data-theme="midnight-glass"] .outline {
+  color: #f3f6ff;
+  background: rgba(20, 30, 46, 0.35);
+  border: 1px solid rgba(220, 232, 255, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+:root[data-theme="midnight-glass"] .outline:hover {
+  filter: none;
+  border-color: rgba(190, 220, 255, 0.8);
+  box-shadow: 0 0 14px rgba(127, 176, 255, 0.45);
+}
+:root[data-theme="midnight-glass"] .heading button:not(.primary):not(.sa-btn-subtle):not(.sa-upload-cta) { color: var(--mg-sky); }
+
+/* ---- Header ---- */
+:root[data-theme="midnight-glass"] header {
+  background: linear-gradient(180deg, rgba(58, 59, 63, 0.82), rgba(40, 41, 45, 0.82));
+  border-bottom: 1px solid var(--mg-edge);
+  box-shadow: 0 1px 0 var(--mg-rim-soft), 0 6px 18px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(14px);
+}
+
+/* ---- Glass surfaces: cards, panels, stats, dialogs ---- */
+:root[data-theme="midnight-glass"] .stats button,
+:root[data-theme="midnight-glass"] .card,
+:root[data-theme="midnight-glass"] .list,
+:root[data-theme="midnight-glass"] .mh-panel,
+:root[data-theme="midnight-glass"] .mh-cv-hero,
+:root[data-theme="midnight-glass"] .sa-notice-bar,
+:root[data-theme="midnight-glass"] .mh-theme-card {
+  background: var(--mg-noise), var(--plate);
+  border: 1px solid var(--mg-edge);
+  box-shadow: var(--lift);
+  border-radius: var(--radius-lg);
+}
+:root[data-theme="midnight-glass"] .stats button,
+:root[data-theme="midnight-glass"] .card {
+  transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+:root[data-theme="midnight-glass"] .stats button:hover,
+:root[data-theme="midnight-glass"] .card:hover {
+  filter: none;
+  border-color: var(--mg-rim);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 0 1px var(--mg-rim), 0 0 22px rgba(232, 199, 125, 0.18), var(--mg-shadow-3);
+}
+:root[data-theme="midnight-glass"] .drawing { border-bottom-color: rgba(255, 255, 255, 0.08); }
+:root[data-theme="midnight-glass"] .drawing label,
+:root[data-theme="midnight-glass"] .row label {
+  background: rgba(30, 31, 35, 0.75);
+  color: var(--mg-gold-hi);
+  border: 1px solid rgba(232, 199, 125, 0.35);
+  border-radius: 999px;
+}
+:root[data-theme="midnight-glass"] .tech,
+:root[data-theme="midnight-glass"] .progress b { color: var(--mg-gold); }
+
+/* Hero = elevated steel‑blue card inside a silvery frame */
+:root[data-theme="midnight-glass"] .hero {
+  background: var(--mg-noise), var(--hero-bg);
+  border: 1px solid rgba(220, 230, 245, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), inset 0 -1px 0 rgba(0, 0, 0, 0.3),
+    0 0 0 6px rgba(200, 204, 212, 0.12), 0 0 0 7px rgba(240, 214, 160, 0.26), 0 0 30px rgba(232, 199, 125, 0.16), var(--mg-shadow-3);
+}
+:root[data-theme="midnight-glass"] .hero label {
+  color: var(--mg-gold-hi);
+  background: rgba(18, 26, 40, 0.4);
+  border-color: rgba(246, 223, 164, 0.4);
+  border-radius: 999px;
+}
+:root[data-theme="midnight-glass"] .blueprint {
+  background: rgba(16, 24, 38, 0.5);
+  border-color: rgba(190, 215, 250, 0.2);
+  color: #cfe0fb;
+  border-radius: var(--radius);
+}
+
+/* ---- Inset wells ---- */
+:root[data-theme="midnight-glass"] .mh-inset-card,
+:root[data-theme="midnight-glass"] .local,
+:root[data-theme="midnight-glass"] .mh-toggle-row,
+:root[data-theme="midnight-glass"] .sa-pill,
+:root[data-theme="midnight-glass"] .mh-pill {
+  background: linear-gradient(180deg, rgba(40, 41, 45, 0.75), rgba(52, 53, 57, 0.75));
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: var(--well);
+}
+:root[data-theme="midnight-glass"] .mh-pill.accent { color: var(--mg-gold-hi); border-color: rgba(232, 199, 125, 0.5); }
+:root[data-theme="midnight-glass"] .mh-pill.ok { color: var(--ok); border-color: rgba(166, 227, 161, 0.45); }
+
+/* ---- Inputs: dark pills → blue focus fill with soft glow ring ---- */
+:root[data-theme="midnight-glass"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+:root[data-theme="midnight-glass"] select,
+:root[data-theme="midnight-glass"] textarea,
+:root[data-theme="midnight-glass"] .search {
+  color: var(--ink);
+  background: linear-gradient(180deg, #3f4044, #4a4b4f);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4), 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: background 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+:root[data-theme="midnight-glass"] input::placeholder,
+:root[data-theme="midnight-glass"] textarea::placeholder { color: #9c9ea3; }
+:root[data-theme="midnight-glass"] .search input,
+:root[data-theme="midnight-glass"] .mh-univ-mini-search input {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+:root[data-theme="midnight-glass"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):focus,
+:root[data-theme="midnight-glass"] select:focus,
+:root[data-theme="midnight-glass"] textarea:focus,
+:root[data-theme="midnight-glass"] .search:focus-within {
+  outline: none;
+  background: linear-gradient(180deg, #3a5479, #445f87);
+  border-color: rgba(200, 225, 255, 0.85);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3), 0 0 0 3px rgba(127, 176, 255, 0.22), 0 0 16px rgba(127, 176, 255, 0.45);
+}
+:root[data-theme="midnight-glass"] select option {
+  background: var(--mg-cream);
+  color: #2a2b2e;
+}
+:root[data-theme="midnight-glass"] button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(200, 225, 255, 0.8), 0 0 16px rgba(127, 176, 255, 0.5);
+}
+
+/* ---- Toggle switches (checkboxes) — tactile pill with gentle glow ---- */
+:root[data-theme="midnight-glass"] input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  width: 42px !important;
+  height: 22px !important;
+  margin: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  background: linear-gradient(180deg, #3a3b3f, #4b4c50);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+  transition: background 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+:root[data-theme="midnight-glass"] input[type="checkbox"]::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #a6a7ab, #7d7e83);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 3px rgba(0, 0, 0, 0.5);
+  transition: right 0.2s ease, background 0.2s ease;
+}
+:root[data-theme="midnight-glass"] input[type="checkbox"]:checked {
+  background: linear-gradient(180deg, #6f9ade, #4a72b0);
+  border-color: rgba(200, 225, 255, 0.85);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25), 0 0 12px rgba(127, 176, 255, 0.6);
+}
+:root[data-theme="midnight-glass"] input[type="checkbox"]:checked::after {
+  right: 22px;
+  background: linear-gradient(180deg, #f4f2ee, #cfccc5);
+}
+:root[data-theme="midnight-glass"] input[type="radio"] { accent-color: var(--mg-steel-hi); }
+
+/* ---- Sliders ---- */
+:root[data-theme="midnight-glass"] input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #4f7fd0, #8fb8f2);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5), 0 0 8px rgba(127, 176, 255, 0.4);
+}
+:root[data-theme="midnight-glass"] input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 22px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, var(--mg-gold-hi), #c99a45);
+  border: 1px solid rgba(255, 244, 214, 0.9);
+  box-shadow: 0 0 10px rgba(232, 199, 125, 0.6), 0 2px 4px rgba(0, 0, 0, 0.45);
+}
+:root[data-theme="midnight-glass"] input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 22px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, var(--mg-gold-hi), #c99a45);
+  border: 1px solid rgba(255, 244, 214, 0.9);
+}
+
+/* ---- Progress: blue → gold with glow ---- */
+:root[data-theme="midnight-glass"] .track {
+  height: 7px;
+  background: linear-gradient(180deg, #2a2b2f, #3a3b3f);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+:root[data-theme="midnight-glass"] .track i {
+  background: linear-gradient(90deg, #4f7fd0 0%, #8fb8f2 70%, var(--mg-gold) 100%);
+  box-shadow: 0 0 10px rgba(127, 176, 255, 0.55);
+}
+:root[data-theme="midnight-glass"] [dir="rtl"] .track i,
+:root[data-theme="midnight-glass"][dir="rtl"] .track i {
+  background: linear-gradient(270deg, #4f7fd0 0%, #8fb8f2 70%, var(--mg-gold) 100%);
+}
+
+/* ---- Rows: default / hover (blue glow) / selected (blue + gold rim) ---- */
+:root[data-theme="midnight-glass"] .row { border-bottom-color: rgba(255, 255, 255, 0.07); transition: background 0.15s ease, box-shadow 0.15s ease; }
+:root[data-theme="midnight-glass"] .list .row:hover {
+  background: linear-gradient(180deg, rgba(111, 154, 222, 0.28), rgba(74, 114, 176, 0.22));
+  box-shadow: inset 0 0 0 1px rgba(160, 200, 255, 0.45), 0 0 12px rgba(127, 176, 255, 0.25);
+}
+:root[data-theme="midnight-glass"] .row.active,
+:root[data-theme="midnight-glass"] .row.selected,
+:root[data-theme="midnight-glass"] .list .active {
+  background: linear-gradient(180deg, #3f5b85, #304a70);
+  box-shadow: inset 0 0 0 1px rgba(246, 223, 164, 0.7), 0 0 12px rgba(232, 199, 125, 0.3);
+}
+
+/* ---- Modal dialog: floating glass with diffused depth ---- */
+:root[data-theme="midnight-glass"] .overlay { backdrop-filter: blur(6px) saturate(0.9); }
+:root[data-theme="midnight-glass"] .dialog {
+  background: var(--mg-noise), linear-gradient(160deg, #57585c, #3e3f43 60%, #333438);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: var(--radius-lg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 0 1px var(--mg-rim), 0 0 40px rgba(232, 199, 125, 0.14),
+    0 30px 70px rgba(0, 0, 0, 0.6), 0 8px 20px rgba(0, 0, 0, 0.4);
+}
+
+/* ---- Notification toast: cream glass + golden rim ---- */
+:root[data-theme="midnight-glass"] .toast {
+  color: #2b2d2a;
+  background: linear-gradient(180deg, #ecebd9, #d8d8c0);
+  border: 1px solid rgba(246, 223, 164, 0.95);
+  border-right: 1px solid rgba(246, 223, 164, 0.95);
+  border-radius: 12px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 0 0 1px rgba(232, 199, 125, 0.25),
+    0 0 22px rgba(232, 199, 125, 0.45), 0 8px 20px rgba(0, 0, 0, 0.4);
+}
+:root[data-theme="midnight-glass"] .toast svg { color: #3f7f4a; }
+
+/* ---- Empty state ---- */
+:root[data-theme="midnight-glass"] .empty { color: #b7b8bc; }
+
+/* ---- Theme & option cards ---- */
+:root[data-theme="midnight-glass"] .mh-theme-card.active {
+  border-color: rgba(246, 223, 164, 0.75);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 0 1px rgba(232, 199, 125, 0.35), 0 0 18px rgba(232, 199, 125, 0.3), var(--mg-shadow-2);
+}
+
+/* ---- Calendar ---- */
+:root[data-theme="midnight-glass"] .mh-cal-cell.selected,
+:root[data-theme="midnight-glass"] .mh-calendar-widget .mh-cal-cell.selected {
+  background: linear-gradient(180deg, #6f9ade, #4a72b0);
+  color: #fff;
+  box-shadow: 0 0 0 1px rgba(246, 223, 164, 0.75), 0 0 12px rgba(127, 176, 255, 0.55);
+}
+:root[data-theme="midnight-glass"] .mh-cal-cell.today,
+:root[data-theme="midnight-glass"] .mh-calendar-widget .mh-cal-cell.today { outline-color: var(--mg-gold); }
+:root[data-theme="midnight-glass"] .mh-work-schedule {
+  background: linear-gradient(180deg, rgba(62, 90, 132, 0.35), rgba(45, 68, 102, 0.3));
+  border-inline-start-color: var(--mg-gold);
+}
+:root[data-theme="midnight-glass"] .mh-work-schedule > svg { color: var(--mg-gold); }
+
+/* ---- Avatar frames follow the golden rim ---- */
+:root[data-theme="midnight-glass"] .mh-frame-copper {
+  background: linear-gradient(160deg, var(--mg-gold-hi), #b8893c);
+  box-shadow: 0 0 12px rgba(232, 199, 125, 0.45), 0 2px 8px rgba(0, 0, 0, 0.35);
+}

@@ -42,7 +42,7 @@ export const DEFAULT_SETTINGS: DashboardSettings = {
     availabilityLabel: "الرياض · متاح للمشاريع والإشراف",
   },
   appearance: {
-    theme: "graphite-copper",
+    theme: "midnight-glass",
     customAccent: "",
     fontSize: "md",
     borderRadius: "standard",
@@ -626,8 +626,15 @@ export interface ThemePresetMeta {
 
 export const THEME_PRESETS: ThemePresetMeta[] = [
   {
+    id: "midnight-glass",
+    name: "زجاج ليلي (Midnight Glass)",
+    description: "فحمي داكن بأسطح زجاجية مُضاءة، أزرق فولاذي وحواف ذهبية متوهجة",
+    mode: "dark",
+    swatches: ["#26282c", "#3e5a84", "#e8c77d"],
+  },
+  {
     id: "graphite-copper",
-    name: "جرافيت ونحاس (الأصلي)",
+    name: "جرافيت ونحاس",
     description: "سطح معدني هندسي داكن بلمسات نحاسية دافئة",
     mode: "dark",
     swatches: ["#2c333b", "#404851", "#f5a16b"],
