@@ -691,20 +691,25 @@ export default function App() {
 
     // Check if promoted from Smart Archive
     if (f.archiveFileId) {
-      const archBlob = await archiveStorage.getFileBlob(f.archiveFileId);
-      if (archBlob) {
-        setPreviewTarget({
-          id: f.id,
-          name: f.name,
-          size: f.size || archBlob.size,
-          mimeType: f.mimeType || archBlob.type,
-          blob: archBlob,
-          category: f.cat,
-          projectName: projName,
-          notes: f.notes,
-          addedAt: f.date,
-        });
-        return;
+      try {
+        const archBlob = await archiveStorage.getFileBlob(f.archiveFileId);
+        if (archBlob) {
+          setPreviewTarget({
+            id: f.id,
+            name: f.name,
+            size: f.size || archBlob.size,
+            mimeType: f.mimeType || archBlob.type,
+            blob: archBlob,
+            category: f.cat,
+            projectName: projName,
+            notes: f.notes,
+            addedAt: f.date,
+          });
+          return;
+        }
+      } catch {
+        // Archive unreadable on this device — fall through to the other sources
+        // instead of rejecting silently (which made the preview button do nothing).
       }
     }
 
@@ -727,7 +732,20 @@ export default function App() {
         addedAt: f.date,
       });
     } else {
-      setMsg("محتوى هذا الملف غير محفوظ محلياً في هذا المتصفح");
+      // No local content for this file (e.g. metadata synced/imported without
+      // its bytes). Still open the preview dialog so the eye button always
+      // responds — the dialog explains that the content isn't stored here —
+      // instead of only flashing a toast that looks like "nothing happened".
+      setPreviewTarget({
+        id: f.id,
+        name: f.name,
+        size: f.size,
+        mimeType: f.mimeType,
+        category: f.cat,
+        projectName: projName,
+        notes: f.notes,
+        addedAt: f.date,
+      });
     }
   }
 
@@ -743,15 +761,19 @@ export default function App() {
       return;
     }
     if (f.archiveFileId) {
-      const archBlob = await archiveStorage.getFileBlob(f.archiveFileId);
-      if (archBlob) {
-        const href = URL.createObjectURL(archBlob);
-        const a = document.createElement("a");
-        a.href = href;
-        a.download = f.name;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(href), 3000);
-        return;
+      try {
+        const archBlob = await archiveStorage.getFileBlob(f.archiveFileId);
+        if (archBlob) {
+          const href = URL.createObjectURL(archBlob);
+          const a = document.createElement("a");
+          a.href = href;
+          a.download = f.name;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(href), 3000);
+          return;
+        }
+      } catch {
+        // Archive unreadable — fall through to the static/absent handling below
       }
     }
     const href = f.isBuiltinCv

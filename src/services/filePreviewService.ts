@@ -688,7 +688,9 @@ async function resolveBlobFromTarget(target: PreviewTarget): Promise<Blob> {
     if (!res.ok) throw new Error(`تعذر قراءة الملف (${res.status})`);
     return await res.blob();
   }
-  throw new Error("محتوى الملف غير متوفر للمعاينة");
+  throw new Error(
+    "محتوى هذا الملف غير محفوظ على هذا الجهاز، لذا تعذّرت المعاينة. ارفع الملف من الجهاز الذي حفظه لعرضه هنا."
+  );
 }
 
 /**
