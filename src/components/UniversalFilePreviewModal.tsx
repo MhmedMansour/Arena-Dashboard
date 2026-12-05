@@ -57,6 +57,7 @@ function PdfCanvasStage({
   const [rendering, setRendering] = useState(true);
   const [pdfError, setPdfError] = useState("");
   const pdfDocRef = useRef<any>(null);
+  const loadingTaskRef = useRef<{ destroy: () => Promise<void> } | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -75,9 +76,13 @@ function PdfCanvasStage({
           data: bytes.slice(),
           useSystemFonts: true,
         });
+        if (!cancelled) loadingTaskRef.current = loadingTask;
         const doc = await loadingTask.promise;
         if (cancelled) {
-          await (doc as { destroy?: () => Promise<void> }).destroy?.();
+          // Unmounted/replaced while loading: release through the loading task.
+          // PDFDocumentProxy.destroy() was removed in pdfjs v6 — calling it
+          // throws and unmounts the whole dashboard.
+          void loadingTask.destroy();
           return;
         }
         pdfDocRef.current = doc;
@@ -92,10 +97,13 @@ function PdfCanvasStage({
 
     return () => {
       cancelled = true;
-      if (pdfDocRef.current) {
-        void pdfDocRef.current.destroy();
-        pdfDocRef.current = null;
-      }
+      pdfDocRef.current = null;
+      // Destroy the loading task (aborts requests and tears down its worker).
+      // The old `pdfDocRef.current.destroy()` crashed pdfjs v6 on every PDF
+      // preview close (certificate/CV PDFs), blanking the entire app.
+      const task = loadingTaskRef.current;
+      loadingTaskRef.current = null;
+      void task?.destroy();
     };
   }, [bytes]);
 
@@ -452,13 +460,15 @@ export default function UniversalFilePreviewModal({
               <FileText size={36} className="sa-copper-icon" />
               <h3>{target.name}</h3>
               <p>{error}</p>
-              <button
-                type="button"
-                className="primary mh-btn-nomargin"
-                onClick={handleFallbackDownload}
-              >
-                <Download size={15} /> تنزيل الملف الأصلي
-              </button>
+              {(target.blob || target.url || onDownload) && (
+                <button
+                  type="button"
+                  className="primary mh-btn-nomargin"
+                  onClick={handleFallbackDownload}
+                >
+                  <Download size={15} /> تنزيل الملف الأصلي
+                </button>
+              )}
             </div>
           ) : !result ? null : result.kind === "pdf" ? (
             <PdfCanvasStage
