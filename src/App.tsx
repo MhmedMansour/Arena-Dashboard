@@ -34,6 +34,7 @@ import {
 import SmartArchiveView from "./components/SmartArchiveView";
 import CvProfileView from "./components/CvProfileView";
 import OmExecutionView from "./components/OmExecutionView";
+import CarpetOperationsView from "./components/CarpetOperationsView";
 import SettingsView, { SettingsSubTab } from "./components/SettingsView";
 import MonthlyCalendarView, {
   OverviewMonthCalendarCard,
@@ -1487,6 +1488,7 @@ export default function App() {
         </header>
 
         <article>
+          {tab === "carpet" && <CarpetOperationsView onNotify={setMsg} />}
           {/* ==================== OVERVIEW TAB ==================== */}
           {tab === "overview" && (
             <>
