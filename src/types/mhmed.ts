@@ -4,6 +4,7 @@ export type MainTabId =
   | "cv"
   | "projects"
   | "om"
+  | "carpet"
   | "files"
   | "samples"
   | "certificates"
