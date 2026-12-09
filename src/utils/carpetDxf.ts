@@ -42,6 +42,11 @@ export function parseCarpetDxf(text: string): DxfEntity[] {
 }
 
 /** Create a modified operational copy. Hidden/deleted records are omitted; original input is never mutated. */
+export function setDxfLayerVisibility(entities: DxfEntity[], hiddenIds: string[], deletedIds: string[], layer: string, hide: boolean): string[] {
+  const ids = entities.filter(entity => entity.layer === layer && !deletedIds.includes(entity.id)).map(entity => entity.id);
+  return hide ? Array.from(new Set([...hiddenIds, ...ids])) : hiddenIds.filter(id => !ids.includes(id));
+}
+
 export function createDxfWorkCopy(text: string, entities: DxfEntity[], hiddenIds: string[], deletedIds: string[]): Blob {
   const excluded = new Set([...hiddenIds, ...deletedIds]);
   const kept = entities.filter(entity => !excluded.has(entity.id));

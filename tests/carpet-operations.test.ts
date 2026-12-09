@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createDxfWorkCopy, parseCarpetDxf } from "../src/utils/carpetDxf";
+import { createDxfWorkCopy, parseCarpetDxf, setDxfLayerVisibility } from "../src/utils/carpetDxf";
 
 const sampleDxf = [
   "0", "SECTION", "2", "HEADER", "9", "$ACADVER", "1", "AC1015", "0", "ENDSEC",
@@ -28,6 +28,12 @@ test("work-copy export omits hidden/deleted entities without mutating original D
   const deletedCopy = await createDxfWorkCopy(original, entities, [], ["e-1"]).text();
   assert.ok(deletedCopy.includes("CARPET-A"));
   assert.ok(!deletedCopy.includes("CARPET-B"));
+});
+
+test("layer visibility targets only that layer and leaves deleted records untouched", () => {
+  const entities = parseCarpetDxf(sampleDxf);
+  assert.deepEqual(setDxfLayerVisibility(entities, [], ["e-1"], "CARPET-A", true), ["e-0"]);
+  assert.deepEqual(setDxfLayerVisibility(entities, ["e-0", "e-1"], [], "CARPET-A", false), ["e-1"]);
 });
 
 test("DXF parser safely declines a drawing without an ENTITIES section", () => {
