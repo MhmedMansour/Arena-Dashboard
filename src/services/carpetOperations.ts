@@ -3,14 +3,16 @@ export interface CarpetPlan {
   id: string; site: CarpetSite; name: string; mimeType: string; size: number;
   revision: string; uploadedAt: number; sourceFormat: string; blob: Blob;
 }
+export type CarpetOperationAction={type:"hide"|"show"|"delete"|"show-all";elementIds:string[];at:number};
+export type CarpetEditSnapshot={hiddenIds:string[];deletedIds:string[];actionLog?:CarpetOperationAction[]};
 export interface CarpetSession {
   id: string; planId: string; site: CarpetSite; startedAt: number; updatedAt: number; endedAt?: number;
-  hiddenIds: string[]; deletedIds: string[]; elementLabels?: Record<string, string>; history: Array<{ hiddenIds: string[]; deletedIds: string[] }>;
-  redo: Array<{ hiddenIds: string[]; deletedIds: string[] }>; notes: string;
+  hiddenIds: string[]; deletedIds: string[]; elementLabels?: Record<string, string>; actionLog?: CarpetOperationAction[]; history: CarpetEditSnapshot[];
+  redo: CarpetEditSnapshot[]; notes: string;
 }
 export interface CarpetExport {
   id: string; site: CarpetSite | "all"; fileName: string; createdAt: number;
-  revision: string; sessionIds: string[]; blob: Blob;
+  revision: string; sessionIds: string[]; blob: Blob; kind?: "drawing" | "report";
 }
 const DB = "mimar-carpet-operations";
 const VERSION = 1;
@@ -46,7 +48,7 @@ export async function savePlan(plan: CarpetPlan): Promise<void> { await put("pla
 export async function saveSession(session: CarpetSession): Promise<void> { await put("sessions", session); }
 export async function saveExport(item: CarpetExport): Promise<void> { await put("exports", item); }
 export async function startSession(plan: CarpetPlan): Promise<CarpetSession> {
-  const session: CarpetSession = { id: crypto.randomUUID(), planId: plan.id, site: plan.site, startedAt: Date.now(), updatedAt: Date.now(), hiddenIds: [], deletedIds: [], history: [], redo: [], notes: "" };
+  const session: CarpetSession = { id: crypto.randomUUID(), planId: plan.id, site: plan.site, startedAt: Date.now(), updatedAt: Date.now(), hiddenIds: [], deletedIds: [], actionLog: [], history: [], redo: [], notes: "" };
   await saveSession(session); return session;
 }
 export const SITE_LABELS: Record<CarpetSite, string> = { haram: "الحرم", plazas: "الساحات", roof: "السطح" };
