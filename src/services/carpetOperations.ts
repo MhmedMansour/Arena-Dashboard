@@ -47,6 +47,23 @@ export async function listExports(): Promise<CarpetExport[]> { return (await all
 export async function savePlan(plan: CarpetPlan): Promise<void> { await put("plans", plan); }
 export async function saveSession(session: CarpetSession): Promise<void> { await put("sessions", session); }
 export async function saveExport(item: CarpetExport): Promise<void> { await put("exports", item); }
+export async function deletePlanAndSessions(planId: string): Promise<void> {
+  const d = await db();
+  await new Promise<void>((resolve, reject) => {
+    const tx = d.transaction(["plans", "sessions"], "readwrite");
+    tx.objectStore("plans").delete(planId);
+    const sessions = tx.objectStore("sessions");
+    const request = sessions.getAll();
+    request.onsuccess = () => (request.result as CarpetSession[]).filter(item => item.planId === planId).forEach(item => sessions.delete(item.id));
+    tx.oncomplete = () => resolve(); tx.onerror = () => reject(tx.error); tx.onabort = () => reject(tx.error);
+  });
+}
+export async function deleteExport(id: string): Promise<void> {
+  const d = await db(); await new Promise<void>((resolve, reject) => {
+    const tx = d.transaction("exports", "readwrite"); tx.objectStore("exports").delete(id);
+    tx.oncomplete = () => resolve(); tx.onerror = () => reject(tx.error); tx.onabort = () => reject(tx.error);
+  });
+}
 export async function startSession(plan: CarpetPlan): Promise<CarpetSession> {
   const session: CarpetSession = { id: crypto.randomUUID(), planId: plan.id, site: plan.site, startedAt: Date.now(), updatedAt: Date.now(), hiddenIds: [], deletedIds: [], actionLog: [], history: [], redo: [], notes: "" };
   await saveSession(session); return session;
