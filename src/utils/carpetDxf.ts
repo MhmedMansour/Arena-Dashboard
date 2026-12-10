@@ -26,11 +26,11 @@ export function parseCarpetDxf(text: string): DxfEntity[] {
     if (pairs[i].code === "0" && pairs[i].value === "ENDSEC") { end = i; break; }
   }
   if (end < 0) end = pairs.length;
-  const entities: DxfEntity[] = [];
+  const records: DxfEntity[] = [];
   let record: DxfPair[] = [];
   const flush = () => {
     if (!record.length) return;
-    entities.push({ id: `e-${entities.length}`, type: record[0].value, layer: record.find(pair => pair.code === "8")?.value || "0", pairs: record });
+    records.push({ id: "", type: record[0].value, layer: record.find(pair => pair.code === "8")?.value || "0", pairs: record });
     record = [];
   };
   for (const pair of pairs.slice(start, end)) {
@@ -38,7 +38,19 @@ export function parseCarpetDxf(text: string): DxfEntity[] {
     record.push(pair);
   }
   flush();
-  return entities;
+  const entities: DxfEntity[] = [];
+  for (let i = 0; i < records.length; i++) {
+    const current = records[i];
+    if (current.type === "POLYLINE") {
+      const grouped = [...current.pairs];
+      while (records[i + 1]?.type === "VERTEX") grouped.push(...records[++i].pairs);
+      if (records[i + 1]?.type === "SEQEND") grouped.push(...records[++i].pairs);
+      entities.push({ ...current, pairs: grouped });
+    } else if (current.type !== "VERTEX" && current.type !== "SEQEND") {
+      entities.push(current);
+    }
+  }
+  return entities.map((entity, index) => ({ ...entity, id: `e-${index}` }));
 }
 
 /** Create a modified operational copy. Hidden/deleted records are omitted; original input is never mutated. */
