@@ -3545,3 +3545,129 @@ article {
   background: linear-gradient(160deg, var(--mg-gold-hi), #b8893c);
   box-shadow: 0 0 12px rgba(232, 199, 125, 0.45), 0 2px 8px rgba(0, 0, 0, 0.35);
 }
+
+/* Immersive editorial glass layer for the default dashboard experience.
+   Keeps the existing information architecture and all theme settings intact. */
+:root[data-theme="midnight-glass"] {
+  --accent: var(--mg-gold);
+  --accent-grad: linear-gradient(145deg, #f2d995 0%, #d4a94f 54%, #9d7131 100%);
+  --accent-ink: #292017;
+  --mg-rim: rgba(247, 218, 158, 0.42);
+  --mg-rim-soft: rgba(247, 218, 158, 0.2);
+}
+:root[data-theme="midnight-glass"] body {
+  background-color: #17191d;
+  background-image:
+    linear-gradient(180deg, rgba(15, 17, 21, 0.6), rgba(18, 20, 24, 0.84) 65%, #17191d),
+    url("./assets/engineering-dusk.jpg");
+  background-position: center top;
+  background-size: cover;
+  background-attachment: fixed;
+}
+:root[data-theme="midnight-glass"] aside {
+  background: linear-gradient(180deg, rgba(31, 32, 35, 0.88), rgba(24, 25, 29, 0.94));
+  border-color: rgba(255, 235, 194, 0.17);
+  box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.08), -10px 0 34px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(224, 185, 109, 0.12);
+  backdrop-filter: blur(22px) saturate(125%);
+}
+:root[data-theme="midnight-glass"] header {
+  background: linear-gradient(180deg, rgba(35, 36, 40, 0.8), rgba(25, 26, 30, 0.78));
+  backdrop-filter: blur(22px) saturate(130%);
+}
+:root[data-theme="midnight-glass"] .brand i,
+:root[data-theme="midnight-glass"] .stats i,
+:root[data-theme="midnight-glass"] .fileicon {
+  color: var(--mg-gold-hi);
+  background: linear-gradient(150deg, rgba(222, 187, 115, 0.22), rgba(75, 65, 49, 0.32));
+  border-color: rgba(247, 218, 158, 0.25);
+}
+:root[data-theme="midnight-glass"] .nav.active,
+:root[data-theme="midnight-glass"] .cream,
+:root[data-theme="midnight-glass"] .primary,
+:root[data-theme="midnight-glass"] .heading .sa-upload-cta {
+  color: #2b2114;
+  background: linear-gradient(145deg, #f6dfa4 0%, #dfbd72 52%, #b8883e 100%);
+  border: 1px solid rgba(255, 237, 193, 0.78);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.56), 0 0 0 1px rgba(232, 199, 125, 0.22), 0 0 20px rgba(232, 199, 125, 0.3), 0 5px 14px rgba(0, 0, 0, 0.36);
+}
+:root[data-theme="midnight-glass"] .nav.active { color: #2b2114; }
+:root[data-theme="midnight-glass"] .hero {
+  min-height: 320px;
+  padding: 34px 38px;
+  background-color: #22252a;
+  background-image:
+    linear-gradient(270deg, rgba(19, 21, 25, 0.28) 0%, rgba(19, 21, 25, 0.38) 42%, rgba(19, 21, 25, 0.03) 100%),
+    linear-gradient(0deg, rgba(13, 15, 18, 0.62), transparent 70%),
+    url("./assets/engineering-dusk.jpg");
+  background-position: center, center, center 54%;
+  background-size: cover;
+  border: 1px solid rgba(255, 233, 186, 0.52);
+  border-radius: 26px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 0 0 5px rgba(255, 255, 255, 0.045), 0 0 0 6px rgba(232, 199, 125, 0.25), 0 18px 48px rgba(0, 0, 0, 0.48), 0 0 34px rgba(232, 199, 125, 0.14);
+}
+:root[data-theme="midnight-glass"] .mh-overview-top:not(.no-calendar) .hero { min-height: 320px; }
+:root[data-theme="midnight-glass"] .mh-hero-content { max-width: 72%; }
+:root[data-theme="midnight-glass"] .hero h1 { text-shadow: 0 2px 20px rgba(0, 0, 0, 0.5); }
+:root[data-theme="midnight-glass"] .hero p { color: #f0ede7; max-width: 700px; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7); }
+:root[data-theme="midnight-glass"] .hero label {
+  color: #ffebbd;
+  background: rgba(18, 20, 24, 0.56);
+  border-color: rgba(255, 229, 173, 0.48);
+  backdrop-filter: blur(10px);
+}
+:root[data-theme="midnight-glass"] .blueprint {
+  background: rgba(20, 22, 25, 0.46);
+  border-color: rgba(255, 230, 184, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 12px 28px rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(6px);
+}
+:root[data-theme="midnight-glass"] .stats button,
+:root[data-theme="midnight-glass"] .card,
+:root[data-theme="midnight-glass"] .list,
+:root[data-theme="midnight-glass"] .mh-panel,
+:root[data-theme="midnight-glass"] .mh-cv-hero,
+:root[data-theme="midnight-glass"] .sa-notice-bar,
+:root[data-theme="midnight-glass"] .mh-theme-card,
+:root[data-theme="midnight-glass"] .mh-calendar-widget,
+:root[data-theme="midnight-glass"] .dialog {
+  background: linear-gradient(145deg, rgba(69, 68, 65, 0.78), rgba(34, 35, 38, 0.82));
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 0 0 1px rgba(239, 207, 145, 0.11), 0 12px 28px rgba(0, 0, 0, 0.32);
+  backdrop-filter: blur(18px) saturate(125%);
+}
+:root[data-theme="midnight-glass"] .stats button:hover,
+:root[data-theme="midnight-glass"] .card:hover {
+  border-color: rgba(246, 223, 164, 0.48);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.19), 0 0 0 1px rgba(239, 207, 145, 0.2), 0 16px 34px rgba(0, 0, 0, 0.4), 0 0 18px rgba(232, 199, 125, 0.1);
+}
+:root[data-theme="midnight-glass"] .local,
+:root[data-theme="midnight-glass"] .mh-header-icon-btn,
+:root[data-theme="midnight-glass"] .sa-btn-subtle,
+:root[data-theme="midnight-glass"] .mh-sync-quick-btn {
+  background: linear-gradient(145deg, rgba(78, 77, 73, 0.82), rgba(44, 44, 43, 0.86));
+  border-color: rgba(255, 239, 205, 0.16);
+  backdrop-filter: blur(12px);
+}
+:root[data-theme="midnight-glass"] .eyebrow,
+:root[data-theme="midnight-glass"] .navtitle,
+:root[data-theme="midnight-glass"] .tech,
+:root[data-theme="midnight-glass"] .progress b,
+:root[data-theme="midnight-glass"] .heading button:not(.primary):not(.sa-btn-subtle):not(.sa-upload-cta) {
+  color: var(--mg-gold-hi);
+}
+:root[data-theme="midnight-glass"] .mh-pill.accent { color: #ffe6aa; }
+@media (max-width: 760px) {
+  :root[data-theme="midnight-glass"] body { background-position: 38% top; }
+  :root[data-theme="midnight-glass"] .hero,
+  :root[data-theme="midnight-glass"] .mh-overview-top:not(.no-calendar) .hero {
+    min-height: 0;
+    padding: 22px;
+    background-position: center, center, 38% center;
+  }
+  :root[data-theme="midnight-glass"] .mh-hero-content { max-width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="midnight-glass"] *,
+  :root[data-theme="midnight-glass"] *::before,
+  :root[data-theme="midnight-glass"] *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+}
