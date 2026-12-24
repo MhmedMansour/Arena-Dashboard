@@ -32,7 +32,24 @@ const KEYS = {
   deviceId: "mhmed-device-id",
   /** One-time flag: switch existing installs to the Midnight Glass look once. */
   midnightGlassMigrated: "mhmed-theme-midnight-glass-v1",
+  /** One-time flag: move existing installs to the Nocturne 2027 look once. */
+  nocturne2027Migrated: "mhmed-theme-nocturne-2027-v1",
 };
+
+function applyNocturne2027Once(settings: DashboardSettings): DashboardSettings {
+  try {
+    if (localStorage.getItem(KEYS.nocturne2027Migrated) === "1") return settings;
+    localStorage.setItem(KEYS.nocturne2027Migrated, "1");
+    const next: DashboardSettings = {
+      ...settings,
+      appearance: { ...settings.appearance, theme: "nocturne-2027", customAccent: "" },
+    };
+    localStorage.setItem(KEYS.settings, JSON.stringify(next));
+    return next;
+  } catch {
+    return settings;
+  }
+}
 
 function applyMidnightGlassOnce(settings: DashboardSettings): DashboardSettings {
   try {
@@ -78,19 +95,22 @@ export function loadSettings(): DashboardSettings {
     if (!raw) {
       try {
         localStorage.setItem(KEYS.midnightGlassMigrated, "1");
+        localStorage.setItem(KEYS.nocturne2027Migrated, "1");
       } catch {
         /* ignore */
       }
       return DEFAULT_SETTINGS;
     }
     const parsed = JSON.parse(raw) as Partial<DashboardSettings>;
-    return applyMidnightGlassOnce({
-      ...DEFAULT_SETTINGS,
-      ...parsed,
-      profile: { ...DEFAULT_SETTINGS.profile, ...(parsed.profile || {}) },
-      appearance: { ...DEFAULT_SETTINGS.appearance, ...(parsed.appearance || {}) },
-      workspace: { ...DEFAULT_SETTINGS.workspace, ...(parsed.workspace || {}) },
-    });
+    return applyNocturne2027Once(
+      applyMidnightGlassOnce({
+        ...DEFAULT_SETTINGS,
+        ...parsed,
+        profile: { ...DEFAULT_SETTINGS.profile, ...(parsed.profile || {}) },
+        appearance: { ...DEFAULT_SETTINGS.appearance, ...(parsed.appearance || {}) },
+        workspace: { ...DEFAULT_SETTINGS.workspace, ...(parsed.workspace || {}) },
+      })
+    );
   } catch {
     return DEFAULT_SETTINGS;
   }

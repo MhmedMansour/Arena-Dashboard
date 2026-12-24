@@ -42,7 +42,7 @@ export const DEFAULT_SETTINGS: DashboardSettings = {
     availabilityLabel: "الرياض · متاح للمشاريع والإشراف",
   },
   appearance: {
-    theme: "midnight-glass",
+    theme: "nocturne-2027",
     customAccent: "",
     fontSize: "md",
     borderRadius: "standard",
@@ -625,6 +625,13 @@ export interface ThemePresetMeta {
 }
 
 export const THEME_PRESETS: ThemePresetMeta[] = [
+  {
+    id: "nocturne-2027",
+    name: "Nocturne 2027 (Aurora Glass)",
+    description: "موديل 2027: زجاج عميق مضيء بهالات كهرمانية وكوبالتية، أزرار ثلاثية الأبعاد، وتدرجات ذهبية فاخرة",
+    mode: "dark",
+    swatches: ["#080a10", "#1a2140", "#ffb74a"],
+  },
   {
     id: "midnight-glass",
     name: "زجاج ليلي (Midnight Glass)",

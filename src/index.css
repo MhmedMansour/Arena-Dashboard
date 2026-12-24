@@ -3671,3 +3671,427 @@ article {
   :root[data-theme="midnight-glass"] *::before,
   :root[data-theme="midnight-glass"] *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
 }
+
+/* ==========================================================================
+   Nocturne 2027 (Aurora Glass) — الثيم الافتراضي
+   تصميم يجمع نظام المكونات (بطاقات، أزرار، حقول، مفاتيح، أشرطة تقدم، إشعارات،
+   حوار منبثق، رموز تصميم) مع هيكل الزجاج الطافي وأيقونات ثلاثية الأبعاد.
+   ========================================================================== */
+
+:root[data-theme="nocturne-2027"] {
+  color-scheme: dark;
+  --bg: #080a10;
+  --bg-glow:
+    radial-gradient(60% 46% at 92% -6%, rgba(255, 178, 74, 0.2), transparent 62%),
+    radial-gradient(52% 44% at -4% -8%, rgba(79, 124, 255, 0.24), transparent 62%),
+    radial-gradient(46% 40% at 58% 112%, rgba(250, 204, 21, 0.09), transparent 70%),
+    linear-gradient(180deg, #0c0f18 0%, #07080d 100%);
+  --ink: #f6f3ec;
+  --muted: #aab0bf;
+  --faint: #6f7689;
+  --accent: #ffb74a;
+  --copper: var(--accent);
+  --accent-ink: #1a1102;
+  --accent-grad: linear-gradient(160deg, #ffe09a 0%, #ffb74a 48%, #f08a1c 100%);
+  --aside-bg: linear-gradient(170deg, rgba(40, 45, 64, 0.7), rgba(13, 15, 24, 0.78));
+  --plate: linear-gradient(150deg, rgba(44, 49, 70, 0.92), rgba(18, 20, 31, 0.96));
+  --hero-bg:
+    radial-gradient(70% 90% at 100% 0%, rgba(255, 183, 74, 0.42), transparent 60%),
+    radial-gradient(60% 90% at 0% 100%, rgba(79, 124, 255, 0.5), transparent 62%),
+    linear-gradient(120deg, #1b2a66, #26387d 52%, #3a2f4f);
+  --inset: rgba(255, 255, 255, 0.045);
+  --inset-2: rgba(0, 0, 0, 0.28);
+  --border: rgba(255, 255, 255, 0.08);
+  --border-soft: rgba(255, 255, 255, 0.13);
+  --border-input: rgba(255, 255, 255, 0.2);
+  --lift:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 22px 44px -22px rgba(0, 0, 0, 0.85),
+    0 0 0 1px rgba(255, 255, 255, 0.035);
+  --well: inset 0 2px 7px rgba(0, 0, 0, 0.5), 0 1px 0 rgba(255, 255, 255, 0.07);
+  --overlay: rgba(4, 5, 10, 0.72);
+  --ok: #6ee7a8;
+  --danger: #ff8fa3;
+  --danger-bg: rgba(255, 82, 112, 0.14);
+  --danger-border: rgba(255, 82, 112, 0.42);
+  --radius: 16px;
+  --radius-sm: 12px;
+  --radius-lg: 22px;
+  --pad-card: 18px;
+  --gap-main: 16px;
+  --font-size-base: 14px;
+  --glow-amber: rgba(255, 183, 74, 0.55);
+  --glow-blue: rgba(79, 124, 255, 0.5);
+}
+
+/* Aurora drift layer (behind all content) */
+:root[data-theme="nocturne-2027"] body {
+  background-attachment: fixed;
+  position: relative;
+  overflow-x: hidden;
+}
+:root[data-theme="nocturne-2027"] body::before {
+  content: "";
+  position: fixed;
+  inset: -15%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(40% 35% at 20% 30%, rgba(79, 124, 255, 0.16), transparent 70%),
+    radial-gradient(35% 30% at 80% 70%, rgba(255, 183, 74, 0.12), transparent 70%);
+  filter: blur(40px);
+  animation: nocturne-drift 22s ease-in-out infinite alternate;
+}
+@keyframes nocturne-drift {
+  from { transform: translate3d(-2%, -1%, 0) scale(1); }
+  to   { transform: translate3d(2%, 2%, 0) scale(1.06); }
+}
+
+/* Floating glass sidebar (desktop) */
+@media (min-width: 761px) {
+  :root[data-theme="nocturne-2027"] .mh-nav-right > aside {
+    inset: 14px 14px 14px auto;
+    border-radius: 28px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: linear-gradient(170deg, rgba(42, 47, 68, 0.62), rgba(12, 14, 22, 0.74));
+    backdrop-filter: blur(26px) saturate(160%);
+    -webkit-backdrop-filter: blur(26px) saturate(160%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.16),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+      0 40px 70px -30px rgba(0, 0, 0, 0.9);
+    padding: 20px 14px 16px;
+  }
+  :root[data-theme="nocturne-2027"] .mh-nav-right > main {
+    margin-right: 270px;
+  }
+  :root[data-theme="nocturne-2027"] .mh-nav-right.mh-compact-rail > main {
+    margin-right: 112px;
+  }
+  :root[data-theme="nocturne-2027"] .mh-nav-right > main > header {
+    margin: 14px 14px 0 0;
+    border-radius: 22px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: linear-gradient(170deg, rgba(34, 38, 56, 0.6), rgba(12, 14, 22, 0.7));
+    backdrop-filter: blur(22px) saturate(150%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 18px 40px -26px rgba(0, 0, 0, 0.9);
+    height: 70px;
+    top: 14px;
+  }
+}
+@media (min-width: 761px) and (max-width: 900px) {
+  :root[data-theme="nocturne-2027"] .mh-nav-right > main { margin-right: 238px; }
+  :root[data-theme="nocturne-2027"] .mh-nav-right.mh-compact-rail > main { margin-right: 112px; }
+}
+
+/* Brand */
+:root[data-theme="nocturne-2027"] .brand {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 4px 6px 18px;
+}
+:root[data-theme="nocturne-2027"] .brand i {
+  width: 46px;
+  height: 46px;
+  border-radius: 15px;
+  background: linear-gradient(150deg, #ffe09a, #ffb74a 52%, #e57a14);
+  color: #1a1102;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    inset 0 -3px 0 rgba(120, 52, 0, 0.35),
+    0 12px 26px -10px rgba(255, 170, 60, 0.85);
+}
+:root[data-theme="nocturne-2027"] .brand strong {
+  font-weight: 700;
+  background: linear-gradient(95deg, #ffffff 0%, #ffe3a6 60%, #ffb74a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+:root[data-theme="nocturne-2027"] .navtitle {
+  color: var(--muted);
+  letter-spacing: 0.04em;
+  text-transform: none;
+  margin: 18px 12px 10px;
+}
+
+/* Navigation items — 3D tiles */
+:root[data-theme="nocturne-2027"] .nav {
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 18px;
+  color: var(--muted);
+  border: 1px solid transparent;
+  transition: background 0.2s ease, transform 0.25s ease, border-color 0.2s ease;
+}
+:root[data-theme="nocturne-2027"] .nav:hover:not(.active) {
+  background: rgba(255, 255, 255, 0.055);
+  color: var(--ink);
+  transform: translateX(-2px);
+}
+:root[data-theme="nocturne-2027"] .nav.active {
+  color: #fff;
+  background: linear-gradient(90deg, rgba(255, 183, 74, 0.2), rgba(79, 124, 255, 0.08));
+  border-color: rgba(255, 183, 74, 0.28);
+  box-shadow:
+    inset 3px 0 0 #ffb74a,
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 12px 24px -16px rgba(255, 183, 74, 0.6);
+  font-weight: 600;
+}
+:root[data-theme="nocturne-2027"] aside.compact .nav { justify-content: center; }
+
+.icon3d {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 12px;
+  color: #fff;
+  transform-style: preserve-3d;
+  transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.25, 1.2), box-shadow 0.3s ease, filter 0.3s ease;
+  background: var(--t-top);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    inset 0 -3px 0 var(--t-edge),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.18),
+    0 6px 0 -1px var(--t-edge),
+    0 14px 22px -10px var(--t-glow);
+}
+/* glossy specular sheen */
+.icon3d::before {
+  content: "";
+  position: absolute;
+  inset: 1px 1px 50% 1px;
+  border-radius: 11px 11px 40% 40%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+  pointer-events: none;
+}
+.icon3d-glyph {
+  position: relative;
+  display: grid;
+  place-items: center;
+  transform: translateZ(10px);
+  filter: drop-shadow(0 2px 1.5px rgba(0, 0, 0, 0.35)) drop-shadow(0 0 6px var(--t-glow));
+}
+.icon3d-glyph svg { display: block; }
+
+.icon3d-amber  { --t-top: linear-gradient(160deg, #ffe39a, #ffb03a 55%, #f07a14); --t-edge: #a84e0c; --t-glow: rgba(255, 170, 60, 0.6); }
+.icon3d-gold   { --t-top: linear-gradient(160deg, #fff3c2, #facc15 55%, #c98a06); --t-edge: #7a4f05; --t-glow: rgba(250, 204, 21, 0.55); }
+.icon3d-cobalt { --t-top: linear-gradient(160deg, #9cc0ff, #4f7cff 55%, #2446c4); --t-edge: #14246e; --t-glow: rgba(79, 124, 255, 0.6); }
+.icon3d-rose   { --t-top: linear-gradient(160deg, #ffb8d1, #ff5f8f 55%, #c42c5b); --t-edge: #6e1431; --t-glow: rgba(255, 95, 143, 0.55); }
+.icon3d-mint   { --t-top: linear-gradient(160deg, #b5f7de, #34d399 55%, #14936a); --t-edge: #0c4f39; --t-glow: rgba(52, 211, 153, 0.55); }
+.icon3d-violet { --t-top: linear-gradient(160deg, #d6c4ff, #8b6cff 55%, #4c2fd0); --t-edge: #26136e; --t-glow: rgba(139, 108, 255, 0.6); }
+.icon3d-steel  { --t-top: linear-gradient(160deg, #d9dfeb, #7d8799 55%, #434b5e); --t-edge: #1d2230; --t-glow: rgba(160, 170, 190, 0.45); }
+
+.nav:hover .icon3d,
+.icon3d:hover {
+  transform: perspective(300px) rotateX(10deg) rotateY(-8deg) translateY(-2px);
+}
+.icon3d.is-active {
+  transform: perspective(300px) rotateX(6deg) rotateY(-4deg);
+}
+.nav:active .icon3d { transform: translateY(1px) scale(0.96); }
+
+/* Header — glass command bar */
+:root[data-theme="nocturne-2027"] header {
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 10px 30px -22px rgba(0, 0, 0, 0.9);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+:root[data-theme="nocturne-2027"] header b,
+:root[data-theme="nocturne-2027"] header > span:last-of-type {
+  color: var(--ink);
+  font-weight: 700;
+}
+:root[data-theme="nocturne-2027"] .mh-header-icon-btn {
+  border-radius: 13px;
+  background: linear-gradient(170deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.02));
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 6px 14px -8px rgba(0, 0, 0, 0.8);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+}
+:root[data-theme="nocturne-2027"] .mh-header-icon-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 10px 20px -10px var(--glow-amber);
+}
+
+/* Primary buttons — glossy 3D keys */
+:root[data-theme="nocturne-2027"] .primary,
+:root[data-theme="nocturne-2027"] .cream {
+  border-radius: 14px;
+  color: #1a1102;
+  background: var(--accent-grad);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    inset 0 -3px 0 rgba(140, 60, 0, 0.35),
+    0 12px 24px -12px var(--glow-amber);
+  font-weight: 600;
+  transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+:root[data-theme="nocturne-2027"] .primary:hover:not(:disabled),
+:root[data-theme="nocturne-2027"] .cream:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -3px 0 rgba(140, 60, 0, 0.35),
+    0 16px 30px -12px var(--glow-amber);
+}
+:root[data-theme="nocturne-2027"] .primary:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 6px rgba(120, 50, 0, 0.45), 0 4px 10px -6px var(--glow-amber);
+}
+:root[data-theme="nocturne-2027"] .primary:disabled {
+  opacity: 0.45;
+  filter: grayscale(0.5);
+}
+:root[data-theme="nocturne-2027"] .outline,
+:root[data-theme="nocturne-2027"] .sa-btn-subtle {
+  border-radius: 14px;
+  background: linear-gradient(170deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.025));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 16px -10px rgba(0, 0, 0, 0.8);
+}
+:root[data-theme="nocturne-2027"] .sa-btn-subtle.active {
+  border-color: rgba(255, 183, 74, 0.45);
+  color: var(--accent);
+}
+
+/* Inputs — dark inset glass with soft focus ring */
+:root[data-theme="nocturne-2027"] input[type="text"],
+:root[data-theme="nocturne-2027"] input[type="search"],
+:root[data-theme="nocturne-2027"] input[type="email"],
+:root[data-theme="nocturne-2027"] input[type="url"],
+:root[data-theme="nocturne-2027"] input[type="number"],
+:root[data-theme="nocturne-2027"] input[type="password"],
+:root[data-theme="nocturne-2027"] input[type="date"],
+:root[data-theme="nocturne-2027"] input[type="month"],
+:root[data-theme="nocturne-2027"] select,
+:root[data-theme="nocturne-2027"] textarea,
+:root[data-theme="nocturne-2027"] .field {
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.32);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: var(--well);
+  color: var(--ink);
+}
+:root[data-theme="nocturne-2027"] input:focus,
+:root[data-theme="nocturne-2027"] select:focus,
+:root[data-theme="nocturne-2027"] textarea:focus,
+:root[data-theme="nocturne-2027"] .field:focus {
+  outline: none;
+  border-color: rgba(255, 183, 74, 0.7);
+  box-shadow: 0 0 0 3px rgba(255, 183, 74, 0.2), 0 0 22px -4px var(--glow-amber);
+}
+:root[data-theme="nocturne-2027"] .search {
+  border-radius: 16px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: var(--well);
+}
+
+/* Cards — elevated, lit from above */
+:root[data-theme="nocturne-2027"] .card,
+:root[data-theme="nocturne-2027"] .mh-panel,
+:root[data-theme="nocturne-2027"] .stats button {
+  border-radius: 22px;
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.085), rgba(255, 255, 255, 0.018) 60%, rgba(0, 0, 0, 0.12));
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 26px 44px -30px rgba(0, 0, 0, 0.95);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+:root[data-theme="nocturne-2027"] .card:hover,
+:root[data-theme="nocturne-2027"] .stats button:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255, 183, 74, 0.3);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 30px 50px -28px rgba(0, 0, 0, 0.95),
+    0 0 0 1px rgba(255, 183, 74, 0.12);
+}
+:root[data-theme="nocturne-2027"] .hero {
+  border-radius: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 36px 60px -34px rgba(20, 30, 90, 0.9);
+}
+
+/* Progress & tracks — blue → gold gradient */
+:root[data-theme="nocturne-2027"] .track {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.4);
+  box-shadow: var(--well);
+}
+:root[data-theme="nocturne-2027"] .track i {
+  border-radius: 999px;
+  background: linear-gradient(90deg, #4f7cff 0%, #7aa2ff 35%, #ffd27a 75%, #ffb74a 100%);
+  box-shadow: 0 0 14px -2px var(--glow-amber);
+}
+:root[data-theme="nocturne-2027"] .progress b { color: #ffd27a; }
+
+/* Toasts — cream notification with gold rim */
+:root[data-theme="nocturne-2027"] .toast {
+  border-radius: 16px;
+  background: linear-gradient(135deg, #fffbea, #f5e7b8);
+  color: #1b1608;
+  border: 1px solid rgba(255, 214, 120, 0.9);
+  box-shadow: 0 18px 38px -16px rgba(255, 183, 74, 0.55), inset 0 1px 0 #ffffff;
+  font-weight: 600;
+}
+
+/* Dialogs — floating with diffused depth */
+:root[data-theme="nocturne-2027"] .overlay {
+  backdrop-filter: blur(10px) saturate(120%);
+  -webkit-backdrop-filter: blur(10px) saturate(120%);
+}
+:root[data-theme="nocturne-2027"] .dialog {
+  border-radius: 24px;
+  background: linear-gradient(170deg, rgba(40, 45, 66, 0.96), rgba(14, 16, 26, 0.98));
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 50px 90px -30px rgba(0, 0, 0, 0.95), 0 0 80px -30px var(--glow-blue);
+}
+
+/* Sync widget & small chips */
+:root[data-theme="nocturne-2027"] .local {
+  border-radius: 18px;
+  background: linear-gradient(170deg, rgba(255, 255, 255, 0.07), rgba(0, 0, 0, 0.25));
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+:root[data-theme="nocturne-2027"] .mh-theme-card {
+  border-radius: 18px;
+}
+
+/* Scrollbars */
+:root[data-theme="nocturne-2027"] ::-webkit-scrollbar { width: 10px; height: 10px; }
+:root[data-theme="nocturne-2027"] ::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(255, 183, 74, 0.5), rgba(79, 124, 255, 0.5));
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+:root[data-theme="nocturne-2027"] ::-webkit-scrollbar-track { background: transparent; }
+
+/* Mobile: keep the drawer full-height and remove floating offsets */
+@media (max-width: 760px) {
+  :root[data-theme="nocturne-2027"] aside {
+    background: linear-gradient(170deg, rgba(40, 45, 64, 0.94), rgba(10, 12, 20, 0.97));
+    backdrop-filter: blur(24px);
+  }
+  :root[data-theme="nocturne-2027"] header {
+    backdrop-filter: blur(20px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="nocturne-2027"] body::before { animation: none; }
+  :root[data-theme="nocturne-2027"] .icon3d,
+  :root[data-theme="nocturne-2027"] .card,
+  :root[data-theme="nocturne-2027"] .nav { transition: none !important; }
+}
