@@ -12,6 +12,7 @@ export type MainTabId =
   | "settings";
 
 export type ThemePresetId =
+  | "nocturne-2027"
   | "midnight-glass"
   | "graphite-copper"
   | "blueprint-navy"

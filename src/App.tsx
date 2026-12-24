@@ -93,6 +93,7 @@ import {
   subscribeTabSync,
 } from "./services/syncService";
 import { buildNavTabs } from "./components/navIcons";
+import { Icon3D, TAB_TONES } from "./components/Icon3D";
 import {
   clampDateToMonth,
   defaultDateInMonth,
@@ -1336,7 +1337,12 @@ export default function App() {
                 onClick={() => nav(item.id)}
                 title={item.label}
               >
-                <Icon size={19} />
+                <Icon3D
+                  icon={Icon}
+                  tone={TAB_TONES[item.id]}
+                  active={tab === item.id}
+                  size={34}
+                />
                 {!sidebarCompact && <span>{item.label}</span>}
               </button>
             );
