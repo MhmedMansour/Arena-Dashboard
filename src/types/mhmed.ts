@@ -198,6 +198,13 @@ export interface LibraryFileItem {
   archiveFileId?: string;
   /** Stable CV project association, separate from workspace project IDs. */
   cvProjectId?: string;
+  /**
+   * Stable association with a CV certification (`CvCertification.id`).
+   * Set when a certificate evidence file is added/linked from the dashboard,
+   * so the file follows the certificate everywhere (certificates tab, CV page,
+   * print/export and the shared showcase).
+   */
+  certificateId?: string;
   mimeType?: string;
   notes?: string;
   /** Associated calendar date YYYY-MM-DD (links file/sample to Monthly Calendar) */

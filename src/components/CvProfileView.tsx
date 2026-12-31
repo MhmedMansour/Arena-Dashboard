@@ -25,9 +25,9 @@ import {
   ChevronUp,
   Camera,
   Share2,
+  Paperclip,
 } from "lucide-react";
 import {
-  CvCertification,
   CvEducation,
   CvExperience,
   CvProfileData,
@@ -36,6 +36,7 @@ import {
   ProfileSettings,
 } from "../types/mhmed";
 import CvProjectFiles, { CvProjectFileActions } from "./CvProjectFiles";
+import CertificateFiles, { CertificateFileActions } from "./CertificateFiles";
 import { ProfileAvatar } from "./ProfileAvatar";
 import UniversalFilePreviewModal from "./UniversalFilePreviewModal";
 import {
@@ -43,13 +44,21 @@ import {
   loadCustomCvPdf,
   saveCustomCvPdf,
 } from "../services/syncService";
+import {
+  certificateFileCounts,
+  buildCertificate,
+} from "../services/certificateLinks";
 
-interface CvProfileViewProps extends CvProjectFileActions {
+interface CvProfileViewProps
+  extends CvProjectFileActions,
+    CertificateFileActions {
   cv: CvProfileData;
   profile: ProfileSettings;
   onUpdateCv: (next: CvProfileData) => void;
   onOpenAvatarSettings: () => void;
   onOpenShareShowcase?: () => void;
+  /** Jump to the dashboard certificates tab (CV ↔ dashboard sync shortcut). */
+  onOpenCertificates?: () => void;
   onNotify: (msg: string) => void;
 }
 
@@ -61,9 +70,39 @@ export default function CvProfileView({
   onUpdateCv,
   onOpenAvatarSettings,
   onOpenShareShowcase,
+  onOpenCertificates,
   onNotify,
-  ...projectFileActions
+  files,
+  onUploadProjectFiles,
+  onPreviewProjectFile,
+  onDownloadProjectFile,
+  onDeleteProjectFile,
+  onUploadCertificateFiles,
+  onLinkLibraryFile,
+  onPreviewCertificateFile,
+  onDownloadCertificateFile,
+  onDeleteCertificateFile,
 }: CvProfileViewProps) {
+  const projectFileActions: CvProjectFileActions = {
+    files,
+    onUploadProjectFiles,
+    onPreviewProjectFile,
+    onDownloadProjectFile,
+    onDeleteProjectFile,
+  };
+
+  const certificateFileActions: CertificateFileActions = {
+    files,
+    onUploadCertificateFiles,
+    onLinkLibraryFile,
+    onPreviewCertificateFile,
+    onDownloadCertificateFile,
+    onDeleteCertificateFile,
+  };
+
+  /** Live certificate → file link (kept out of the CV record itself). */
+  const certFileCounts = certificateFileCounts(files);
+
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<CvProfileData>(cv);
   const [showPdfModal, setShowPdfModal] = useState(false);
@@ -172,14 +211,14 @@ export default function CvProfileView({
   }
 
   function addCertification() {
-    const item: CvCertification = {
+    const item = buildCertificate({
       id: "cert-" + Date.now(),
       title: "اسم الشهادة أو الدورة المعتمدة",
       issuer: "الجهة المانحة",
       year: "2026",
       category: "اعتماد هندسي",
       selectedForDisplay: true,
-    };
+    });
     setDraft({ ...draft, certifications: [...draft.certifications, item] });
   }
 
@@ -297,6 +336,17 @@ export default function CvProfileView({
         `<div class="item"><b>${e.institutionAr} (${e.institutionEn})</b> — ${e.year} · التقدير: ${e.grade}</div>`
     )
     .join("")}
+  <h2>الشهادات والاعتمادات</h2>
+  ${cv.certifications.length
+    ? `<ul>${cv.certifications
+        .map(
+          (c) =>
+            `<li><b>${c.title}</b> — ${c.issuer} · ${c.year}${
+              certFileCounts[c.id] ? ` (ملف مرفق: ${certFileCounts[c.id]})` : ""
+            }</li>`
+        )
+        .join("")}</ul>`
+    : `<p style="font-size:13px;margin:0;color:#5a626a">لا توجد شهادات مسجلة بعد — أضفها من تبويب الشهادات في اللوحة.</p>`}
 </body>
 </html>`);
     w.document.close();
@@ -378,8 +428,13 @@ export default function CvProfileView({
           >
             <Upload size={15} /> استبدال ومعاينة PDF
           </button>
-          <button type="button" className="sa-btn-subtle" onClick={handlePrintCv}>
-            <Printer size={15} /> طباعة نسخة منسّقة
+          <button
+            type="button"
+            className="sa-btn-subtle"
+            onClick={handlePrintCv}
+            title="نسخة منسّقة تشمل الخبرات والمشاريع والمهارات والشهادات المضافة من اللوحة"
+          >
+            <Printer size={15} /> طباعة / حفظ PDF (يشمل الشهادات)
           </button>
           {onOpenShareShowcase && (
             <button
@@ -813,6 +868,13 @@ export default function CvProfileView({
                       />
                     </label>
                   </div>
+                  <CertificateFiles
+                    {...certificateFileActions}
+                    compact
+                    locked={!cv.certifications.some((x) => x.id === cert.id)}
+                    certificateId={cert.id}
+                    certificateTitle={cert.title}
+                  />
                   <div className="mh-row-end" style={{ marginTop: 8 }}>
                     <button
                       type="button"
@@ -1154,15 +1216,46 @@ export default function CvProfileView({
                 ))}
                 {cv.certifications.map((cert) => (
                   <div key={cert.id} className="mh-inset-card mh-cert-mini">
-                    <Award size={16} className="sa-copper-icon" />
-                    <div>
-                      <b>{cert.title}</b>
-                      <small>
-                        {cert.issuer} · {cert.year}
-                      </small>
+                    <div className="mh-cert-mini-head">
+                      <Award size={16} className="sa-copper-icon" />
+                      <div className="mh-cert-mini-text">
+                        <b>{cert.title}</b>
+                        <small>
+                          {cert.issuer} · {cert.year}
+                        </small>
+                      </div>
+                      {(certFileCounts[cert.id] || 0) > 0 && (
+                        <span className="mh-pill accent" title="ملفات مرفقة بالشهادة">
+                          <Paperclip size={11} /> {certFileCounts[cert.id]}
+                        </span>
+                      )}
                     </div>
+                    <CertificateFiles
+                      {...certificateFileActions}
+                      compact
+                      certificateId={cert.id}
+                      certificateTitle={cert.title}
+                    />
                   </div>
                 ))}
+                {cv.certifications.length === 0 && (
+                  <p className="mh-project-files-hint">
+                    لا توجد شهادات مسجلة بعد. أضفها من تبويب «الشهادات والاعتمادات» في
+                    اللوحة وستظهر هنا فوراً.
+                    {onOpenCertificates && (
+                      <>
+                        {" "}
+                        <button
+                          type="button"
+                          className="sa-btn-subtle"
+                          onClick={onOpenCertificates}
+                        >
+                          فتح تبويب الشهادات
+                        </button>
+                      </>
+                    )}
+                  </p>
+                )}
               </div>
             </section>
           </div>

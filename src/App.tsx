@@ -33,6 +33,7 @@ import {
 } from "lucide-react";
 import SmartArchiveView from "./components/SmartArchiveView";
 import CvProfileView from "./components/CvProfileView";
+import CertificateFiles from "./components/CertificateFiles";
 import OmExecutionView from "./components/OmExecutionView";
 import CarpetOperationsView from "./components/CarpetOperationsView";
 import SettingsView, { SettingsSubTab } from "./components/SettingsView";
@@ -45,6 +46,12 @@ import UniversalFilePreviewModal, {
 import ShareShowcaseModal from "./components/ShareShowcaseModal";
 import { BrandMark, ProfileAvatar } from "./components/ProfileAvatar";
 import { archiveStorage } from "./services/archiveStorage";
+import {
+  attachLibraryFileToCertificate,
+  buildCertificate,
+  certificateFileBlobIds,
+  createCertificateFileItem,
+} from "./services/certificateLinks";
 import { ArchiveFileMetadata } from "./types/smartArchive";
 import {
   CalendarEventItem,
@@ -178,6 +185,13 @@ export default function App() {
   );
   const filesRef = useRef(files);
   filesRef.current = files;
+  /**
+   * The CV is written and then immediately read back by the file helpers (adding a
+   * certificate with its file happens inside one handler), so the sync payload must
+   * come from a ref that `updateCv` keeps current instead of a stale render closure.
+   */
+  const cvRef = useRef(cv);
+  cvRef.current = cv;
   const [smartArchiveCount, setSmartArchiveCount] = useState(0);
   const [projectFilter, setProjectFilter] = useState("all");
   const [modal, setModal] = useState<"" | "new" | "upload" | "detail">("");
@@ -194,6 +208,8 @@ export default function App() {
   const [showShareModal, setShowShareModal] = useState(false);
   const [addingCert, setAddingCert] = useState(false);
   const [editingCert, setEditingCert] = useState<CvCertification | null>(null);
+  /** Files picked in the "add certificate" dialog, linked right after it is created. */
+  const [certDraftFiles, setCertDraftFiles] = useState<File[]>([]);
 
   const [syncState, setSyncState] = useState<SyncState>("synced");
   const [syncError, setSyncError] = useState("");
@@ -528,14 +544,32 @@ export default function App() {
 
   function updateCv(next: CvProfileData) {
     saveCvData(next);
+    cvRef.current = next;
     setCvState(next);
+
+    // A certificate deleted from the CV studio also drops its evidence files, so the
+    // library never keeps files pointing at a certificate that no longer exists.
+    const validCertIds = new Set(next.certifications.map((c) => c.id));
+    const currentFiles = filesRef.current;
+    const orphanIds = currentFiles
+      .filter((f) => f.certificateId && !validCertIds.has(f.certificateId))
+      .map((f) => f.id);
+    let nextFiles = currentFiles;
+    if (orphanIds.length) {
+      nextFiles = currentFiles.filter((f) => !orphanIds.includes(f.id));
+      saveLibraryFilesMeta(nextFiles);
+      filesRef.current = nextFiles;
+      setFilesState(nextFiles);
+      for (const id of orphanIds) void deleteStoredFileBlob(id);
+    }
+
     triggerLocalAndCloudSync(
       settings,
       next,
       projects,
       workOrders,
       calendarEvents,
-      files,
+      nextFiles,
       activeMonth
     );
   }
@@ -588,7 +622,7 @@ export default function App() {
     setFilesState(next);
     triggerLocalAndCloudSync(
       settings,
-      cv,
+      cvRef.current,
       projects,
       workOrders,
       calendarEvents,
@@ -673,7 +707,10 @@ export default function App() {
   /* ---------- Universal File Preview, Upload, Edit & Delete ---------- */
   async function previewLibraryFile(f: LibraryFileItem) {
     const projName = cv.cvProjects.find((p) => p.id === f.cvProjectId)?.nameAr
-      || projects.find((p) => p.id === f.project)?.name;
+      || projects.find((p) => p.id === f.project)?.name
+      || (f.certificateId
+        ? cv.certifications.find((c) => c.id === f.certificateId)?.title
+        : undefined);
     // Check if there is a binary blob stored in IndexedDB (uploaded or replaced)
     const storedBlob = await getStoredFileBlob(f.id);
     if (storedBlob) {
@@ -1027,35 +1064,50 @@ export default function App() {
     setMsg("تم حذف المشروع");
   }
 
-  /* ---------- Certificate Quick CRUD ---------- */
-  function handleCreateCert(e: React.FormEvent<HTMLFormElement>) {
+  /* ---------- Certificate Quick CRUD (shared with the CV record) ---------- */
+  function closeAddCert() {
+    setAddingCert(false);
+    setCertDraftFiles([]);
+  }
+
+  async function handleCreateCert(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
-    const item: CvCertification = {
+    const item = buildCertificate({
       id: "cert-" + Date.now(),
       title: String(f.get("title") || "").trim(),
       issuer: String(f.get("issuer") || "").trim(),
       year: String(f.get("year") || "2026").trim(),
       category: String(f.get("category") || "اعتماد هندسي").trim(),
       selectedForDisplay: f.get("selectedForDisplay") === "on",
-    };
+    });
+    const staged = certDraftFiles;
+    setCertDraftFiles([]);
     updateCv({ ...cv, certifications: [item, ...cv.certifications] });
     setAddingCert(false);
-    setMsg("تمت إضافة الشهادة / الاعتماد");
+    if (staged.length) {
+      // The certificate exists from now on, so its files can be linked to it.
+      await uploadCertificateFiles(item.id, staged, [item, ...cv.certifications]);
+      setMsg(
+        `تمت إضافة الشهادة مع ${staged.length} ملف مرفق، وتحديث السيرة الذاتية تلقائياً`
+      );
+    } else {
+      setMsg("تمت إضافة الشهادة / الاعتماد وتحديث السيرة الذاتية تلقائياً");
+    }
   }
 
   function handleSaveCertEdit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!editingCert) return;
     const f = new FormData(e.currentTarget);
-    const updated: CvCertification = {
+    const updated = buildCertificate({
       ...editingCert,
       title: String(f.get("title") || "").trim() || editingCert.title,
       issuer: String(f.get("issuer") || "").trim() || editingCert.issuer,
       year: String(f.get("year") || "").trim() || editingCert.year,
       category: String(f.get("category") || "").trim() || editingCert.category,
       selectedForDisplay: f.get("selectedForDisplay") === "on",
-    };
+    });
     updateCv({
       ...cv,
       certifications: cv.certifications.map((c) =>
@@ -1063,16 +1115,72 @@ export default function App() {
       ),
     });
     setEditingCert(null);
-    setMsg("تم حفظ تعديلات الشهادة");
+    setMsg("تم حفظ تعديلات الشهادة وانعكست على السيرة الذاتية");
   }
 
   function deleteCertById(certId: string) {
+    const linkedBlobIds = certificateFileBlobIds(filesRef.current, certId);
+    for (const blobId of linkedBlobIds) void deleteStoredFileBlob(blobId);
+    // updateCv also prunes the metadata of files that were linked to this certificate.
     updateCv({
       ...cv,
       certifications: cv.certifications.filter((c) => c.id !== certId),
     });
     if (editingCert?.id === certId) setEditingCert(null);
-    setMsg("تم حذف الشهادة");
+    setMsg(
+      linkedBlobIds.length
+        ? `تم حذف الشهادة وملفها المرفق (${linkedBlobIds.length}) من اللوحة والسيرة الذاتية`
+        : "تم حذف الشهادة من اللوحة ومن السيرة الذاتية"
+    );
+  }
+
+  /* ---------- Certificate evidence files (dashboard → CV) ---------- */
+  async function uploadCertificateFiles(
+    certificateId: string,
+    uploads: File[],
+    certList: CvCertification[] = cv.certifications
+  ) {
+    if (!certList.some((c) => c.id === certificateId) || !uploads.length) return;
+    const created: LibraryFileItem[] = [];
+    for (const raw of uploads) {
+      const item = createCertificateFileItem(
+        certificateId,
+        { name: raw.name, size: raw.size, mimeType: raw.type },
+        { id: "cert-file-" + crypto.randomUUID() }
+      );
+      try {
+        await putStoredFileBlob(item, raw);
+        created.push(item);
+      } catch {
+        // Never report an upload as saved when its bytes could not be persisted.
+      }
+    }
+    if (!created.length) {
+      setMsg("تعذر حفظ ملف الشهادة. تحقق من مساحة تخزين المتصفح وحاول مجدداً.");
+      return;
+    }
+    updateFiles([...created, ...filesRef.current]);
+    const failed = uploads.length - created.length;
+    setMsg(
+      failed
+        ? `تم إرفاق ${created.length} ملف بالشهادة، وتعذر حفظ ${failed}. تحقق من مساحة التخزين.`
+        : `تم إرفاق ${created.length} ملف بالشهادة وتحديث السيرة الذاتية`
+    );
+  }
+
+  /** Point an already-uploaded library file at a certificate instead of re-uploading. */
+  function linkLibraryFileToCertificate(certificateId: string, fileId: string) {
+    const target = filesRef.current.find((f) => f.id === fileId);
+    if (!target || target.certificateId) return;
+    updateFiles(
+      attachLibraryFileToCertificate(filesRef.current, certificateId, fileId)
+    );
+    setMsg(`تم ربط "${target.name}" بالشهادة وإظهاره في السيرة الذاتية`);
+  }
+
+  async function deleteCertificateFile(f: LibraryFileItem) {
+    await deleteFileItem(f);
+    setMsg(`تم حذف ملف الشهادة "${f.name}" وانعكس ذلك على السيرة الذاتية`);
   }
 
   /* ---------- Navigation & Computed Collections ---------- */
@@ -1157,7 +1265,7 @@ export default function App() {
             >
               <b>{f.name}</b>
               <small>
-                {cv.cvProjects.find((p) => p.id === f.cvProjectId)?.nameAr || projects.find((p) => p.id === f.project)?.name || f.cat}
+                {cv.cvProjects.find((p) => p.id === f.cvProjectId)?.nameAr || projects.find((p) => p.id === f.project)?.name || (f.certificateId && cv.certifications.find((c) => c.id === f.certificateId)?.title) || f.cat}
                 {f.dueDate ? ` · ${f.dueDate}` : ""}
               </small>
             </div>
@@ -1702,7 +1810,13 @@ export default function App() {
               onPreviewProjectFile={previewLibraryFile}
               onDownloadProjectFile={downloadFile}
               onDeleteProjectFile={deleteFileItem}
+              onUploadCertificateFiles={uploadCertificateFiles}
+              onLinkLibraryFile={linkLibraryFileToCertificate}
+              onPreviewCertificateFile={previewLibraryFile}
+              onDownloadCertificateFile={downloadFile}
+              onDeleteCertificateFile={deleteCertificateFile}
               onOpenAvatarSettings={() => nav("settings", "profile")}
+              onOpenCertificates={() => nav("certificates")}
               onOpenShareShowcase={() => setShowShareModal(true)}
               onNotify={setMsg}
             />
@@ -1863,12 +1977,19 @@ export default function App() {
                 <div>
                   <small className="eyebrow">QUALIFICATIONS &amp; CREDENTIALS</small>
                   <h3>المؤهل العلمي والشهادات والاعتمادات المسجلة</h3>
+                  <p className="mh-sync-note">
+                    كل شهادة تُضاف أو تُعدَّل أو تُحذف هنا هي نفس بيانات السيرة الذاتية
+                    مباشرة — تظهر فوراً في تبويب الـ CV وفي نسخة الطباعة مع ملفها المرفق.
+                  </p>
                 </div>
                 <div className="mh-btn-row">
                   <button
                     type="button"
                     className="sa-btn-subtle active"
-                    onClick={() => setAddingCert(true)}
+                    onClick={() => {
+                      setCertDraftFiles([]);
+                      setAddingCert(true);
+                    }}
                   >
                     <Plus size={14} /> إضافة شهادة جديدة
                   </button>
@@ -1885,7 +2006,7 @@ export default function App() {
                 {cv.certifications.map((cert) => {
                   const shown = cert.selectedForDisplay !== false;
                   return (
-                    <div key={cert.id} className="mh-inset-card">
+                    <div key={cert.id} className="mh-inset-card mh-cert-card">
                       <div className="mh-flex-between" style={{ gap: 6 }}>
                         <span className="mh-pill accent">
                           <Award size={12} /> {cert.category}
@@ -1921,9 +2042,25 @@ export default function App() {
                       <small style={{ marginTop: 6, fontWeight: 600 }}>
                         {cert.year}
                       </small>
+                      <CertificateFiles
+                        files={files}
+                        certificateId={cert.id}
+                        certificateTitle={cert.title}
+                        onUploadCertificateFiles={uploadCertificateFiles}
+                        onLinkLibraryFile={linkLibraryFileToCertificate}
+                        onPreviewCertificateFile={previewLibraryFile}
+                        onDownloadCertificateFile={downloadFile}
+                        onDeleteCertificateFile={deleteCertificateFile}
+                      />
                     </div>
                   );
                 })}
+                {cv.certifications.length === 0 && (
+                  <p className="mh-project-files-hint">
+                    لا توجد شهادات مسجلة بعد — اضغط «إضافة شهادة جديدة» وستظهر فوراً في
+                    السيرة الذاتية.
+                  </p>
+                )}
               </div>
             </section>
           )}
@@ -2707,20 +2844,19 @@ export default function App() {
 
       {/* ==================== ADD / EDIT CERTIFICATE MODALS ==================== */}
       {addingCert && (
-        <div className="overlay" onClick={() => setAddingCert(false)}>
+        <div className="overlay" onClick={closeAddCert}>
           <section
             className="dialog"
             role="dialog"
             onClick={(e) => e.stopPropagation()}
           >
-            <button
-              type="button"
-              className="close"
-              onClick={() => setAddingCert(false)}
-            >
+            <button type="button" className="close" onClick={closeAddCert}>
               <X />
             </button>
             <h2>إضافة شهادة أو اعتماد جديد</h2>
+            <p className="mh-sync-note">
+              تُضاف الشهادة إلى بيانات السيرة الذاتية مباشرة، ويمكن إرفاق ملفها من هنا.
+            </p>
             <form onSubmit={handleCreateCert}>
               <label>
                 عنوان الشهادة / الاعتماد
@@ -2762,7 +2898,63 @@ export default function App() {
                 />
                 <span>إظهار الشهادة في صفحة المشاركة</span>
               </label>
-              <button className="primary">إضافة الشهادة</button>
+
+              <div className="mh-cert-upload-box">
+                <div className="mh-flex-between">
+                  <b>ملف الشهادة (اختياري)</b>
+                  <label className="sa-btn-subtle" style={{ cursor: "pointer" }}>
+                    <Upload size={13} /> اختيار ملف / صورة
+                    <input
+                      type="file"
+                      multiple
+                      hidden
+                      accept="application/pdf,image/png,image/jpeg,image/webp"
+                      onChange={(e) => {
+                        const picked = Array.from(e.target.files || []);
+                        e.target.value = "";
+                        if (picked.length)
+                          setCertDraftFiles((prev) => [...prev, ...picked]);
+                      }}
+                    />
+                  </label>
+                </div>
+                {certDraftFiles.length === 0 ? (
+                  <p className="mh-project-files-hint">
+                    أضف PDF أو صورة الشهادة الآن، أو أرفقها لاحقاً من بطاقة الشهادة.
+                  </p>
+                ) : (
+                  <ul className="mh-project-file-list">
+                    {certDraftFiles.map((file, idx) => (
+                      <li key={`${file.name}-${idx}`}>
+                        <FileText size={15} className="sa-copper-icon" />
+                        <div className="mh-project-file-name">
+                          <b title={file.name} dir="auto">
+                            {file.name}
+                          </b>
+                          <small>{(file.size / 1024).toFixed(0)} KB</small>
+                        </div>
+                        <button
+                          type="button"
+                          className="sa-btn-subtle"
+                          title="إزالة الملف"
+                          aria-label={`إزالة ${file.name}`}
+                          onClick={() =>
+                            setCertDraftFiles((prev) =>
+                              prev.filter((_, i) => i !== idx)
+                            )
+                          }
+                        >
+                          <X size={13} />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              <button className="primary" disabled={busy}>
+                <Check size={15} /> إضافة الشهادة وتحديث السيرة الذاتية
+              </button>
             </form>
           </section>
         </div>
@@ -2783,6 +2975,10 @@ export default function App() {
               <X />
             </button>
             <h2>تعديل الشهادة / الاعتماد</h2>
+            <p className="mh-sync-note">
+              التعديلات والملفات المرفقة تنعكس فوراً على صفحة السيرة الذاتية ونسخة
+              الطباعة.
+            </p>
             <form onSubmit={handleSaveCertEdit}>
               <label>
                 عنوان الشهادة / الاعتماد
@@ -2820,6 +3016,16 @@ export default function App() {
                 />
                 <span>إظهار الشهادة في صفحة المشاركة</span>
               </label>
+              <CertificateFiles
+                files={files}
+                certificateId={editingCert.id}
+                certificateTitle={editingCert.title}
+                onUploadCertificateFiles={uploadCertificateFiles}
+                onLinkLibraryFile={linkLibraryFileToCertificate}
+                onPreviewCertificateFile={previewLibraryFile}
+                onDownloadCertificateFile={downloadFile}
+                onDeleteCertificateFile={deleteCertificateFile}
+              />
               <div className="mh-flex-between" style={{ marginTop: 14 }}>
                 <button type="submit" className="primary mh-btn-nomargin">
                   <Check size={15} /> حفظ التعديلات
