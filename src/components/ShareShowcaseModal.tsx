@@ -8,6 +8,7 @@ import {
   FileText,
   FolderKanban,
   Award,
+  Paperclip,
   Printer,
   Share2,
   ShieldCheck,
@@ -24,6 +25,10 @@ import {
 } from "../types/mhmed";
 import { ProfileAvatar } from "./ProfileAvatar";
 import { formatFileSize } from "../services/archiveStorage";
+import {
+  certificateFileCounts,
+  getCertificateFiles,
+} from "../services/certificateLinks";
 
 interface ShareShowcaseModalProps {
   open: boolean;
@@ -99,6 +104,9 @@ export default function ShareShowcaseModal({
     [cv.certifications]
   );
 
+  /** Certificate evidence files uploaded from the dashboard follow the CV everywhere. */
+  const certFileCounts = useMemo(() => certificateFileCounts(files), [files]);
+
   if (!open) return null;
 
   function buildShareTextSummary(): string {
@@ -131,7 +139,11 @@ export default function ShareShowcaseModal({
     if (includeCerts && selectedCerts.length > 0) {
       lines.push(`🎓 المؤهلات والاعتمادات (${selectedCerts.length}):`);
       selectedCerts.forEach((c) => {
-        lines.push(`• ${c.title} — ${c.issuer} (${c.year})`);
+        lines.push(
+          `• ${c.title} — ${c.issuer} (${c.year})${
+            certFileCounts[c.id] ? " 📎 ملف مرفق" : ""
+          }`
+        );
       });
     }
     return lines.join("\n").trim();
@@ -192,6 +204,13 @@ export default function ShareShowcaseModal({
                 )}</div>
                 <h3>${escapeHtml(c.title)}</h3>
                 <div class="sub">${escapeHtml(c.issuer)}</div>
+                ${
+                  certFileCounts[c.id]
+                    ? `<div class="sub">📎 ${getCertificateFiles(files, c.id)
+                        .map((f) => escapeHtml(f.name))
+                        .join("، ")}</div>`
+                    : ""
+                }
               </div>`
             )
             .join("")}</div>`
@@ -661,17 +680,35 @@ export default function ShareShowcaseModal({
                   الشهادات والاعتمادات ({selectedCerts.length})
                 </h4>
                 <div className="mh-cv-projects-grid">
-                  {selectedCerts.map((c) => (
-                    <div key={c.id} className="mh-inset-card">
-                      <span className="mh-pill accent">{c.category}</span>
-                      <b style={{ display: "block", margin: "6px 0 2px" }}>
-                        {c.title}
-                      </b>
-                      <small>
-                        {c.issuer} · {c.year}
-                      </small>
-                    </div>
-                  ))}
+                  {selectedCerts.map((c) => {
+                    const linked = getCertificateFiles(files, c.id);
+                    return (
+                      <div key={c.id} className="mh-inset-card">
+                        <span className="mh-pill accent">{c.category}</span>
+                        <b style={{ display: "block", margin: "6px 0 2px" }}>
+                          {c.title}
+                        </b>
+                        <small>
+                          {c.issuer} · {c.year}
+                        </small>
+                        {linked.length > 0 && (
+                          <div className="mh-badges-row" style={{ marginTop: 6 }}>
+                            {linked.map((f) => (
+                              <button
+                                key={f.id}
+                                type="button"
+                                className="mh-choice-pill"
+                                title="معاينة ملف الشهادة"
+                                onClick={() => onPreviewFile(f)}
+                              >
+                                <Paperclip size={11} /> {f.name}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             )}
